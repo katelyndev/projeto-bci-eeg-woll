@@ -3,23 +3,37 @@
 
 // arquivo de dados que a tela lê; troque aqui para usar outra fonte
 // const ARQUIVO_DADOS = "janelas_reais.json"; 
-// const ARQUIVO_DADOS = "exemplos_sono_teste.json"; 
-const ARQUIVO_DADOS = "janelas_sono_SC4001E0.json";
-// const ARQUIVO_DADOS = "janelas_sono_SC4011E0.json";
+//const ARQUIVO_DADOS = "exemplos_sono_teste.json"; 
+//const ARQUIVO_DADOS = "janelas_sono_SC4001E0.json";
+ const ARQUIVO_DADOS = "janelas_sono_SC4011E0.json";
 
 
 // cria a variavel janelas e comeca ela com uma lista vazia []
 let janelas = [];
 
+// Guarda os dados de cruzamento das métricas do Matheus.
+let cruzamento = [];
+
+// Identifica o participante correspondente ao arquivo atual.
+const PARTICIPANTE_ATUAL = "Participante 2";
+
 // pocisao da janela so serve para mostras se é a primeira ...
 let posicao = 0;
 
-// funcao que le os arquivos de exeplo e guarda as janelas 
+// Carrega os arquivos utilizados pela tela.
 async function carregar(){
-    // pede ao servidor o arquivo json e quarda a resposta em uma variavel
+
+    // Carrega as janelas do participante.
     const resposta = await fetch(ARQUIVO_DADOS);
-    // pega a resposta que chegou do servidor e transforma na lista de janelas e assim guardando na variavel janelas
     janelas = await resposta.json();
+
+    // Carrega as métricas calculadas pelo Matheus.
+    const respostaCruzamento = await fetch("cruzamento_qualidade_potencias.json");
+    cruzamento = await respostaCruzamento.json();
+
+    // Confirma no console a quantidade de registros carregados.
+    console.log("Janelas carregadas:", janelas.length);
+    console.log("Registros do cruzamento:", cruzamento.length);
 }
 
 // traduz o estado do arquivo para o texto qua aparece para o usuario 
@@ -86,117 +100,152 @@ function desenharGrade(janela) {
 }
 
 
-// Desenha a tabela com as potências dos canais da janela atual.
+
+// Desenha a tabela com as potências e métricas dos canais da janela atual.
 function desenharPotencias(janela) {
 
-    // Localiza no HTML o espaço reservado para a tabela.
+    // Localiza o espaço reservado para a tabela.
     const area = document.getElementById("potencias");
 
     // Limpa os valores da janela anterior.
     area.innerHTML = "";
 
-    // Obtém a lista de potências da janela atual.
+    // Obtém as potências da janela atual.
     const potencias = janela.potencias;
 
-    // Verifica se existem potências disponíveis nesta janela.
+    // Verifica se existem potências disponíveis.
     if (!Array.isArray(potencias) || potencias.length === 0) {
 
-        // Cria uma mensagem para informar que não há dados disponíveis.
+        // Cria uma mensagem para informar que não há dados.
         const mensagem = document.createElement("p");
 
         // Define o texto da mensagem.
         mensagem.textContent = "Não há potências disponíveis para esta janela.";
 
-        // Exibe a mensagem na página.
+        // Exibe a mensagem.
         area.appendChild(mensagem);
 
-        // Encerra a função, pois não há dados para montar a tabela.
+        // Encerra a função.
         return;
     }
 
-    // Cria a tabela que apresentará os valores.
+    // Procura o registro do Matheus correspondente ao participante e intervalo.
+    const registroCruzamento = cruzamento.find(registro =>
+        registro.participante === PARTICIPANTE_ATUAL &&
+        Number(registro.intervalo[0]) === Number(janela.intervalo[0]) &&
+        Number(registro.intervalo[1]) === Number(janela.intervalo[1])
+    );
+
+    // Cria a tabela.
     const tabela = document.createElement("table");
 
-    // Cria o cabeçalho da tabela.
+    // Cria o cabeçalho.
     const cabecalho = document.createElement("tr");
 
-    // Define os títulos das colunas e suas unidades.
+    // Define as colunas da tabela.
     const colunas = [
         "Canal",
-        "Delta (uV²)",
-        "Theta (uV²)",
-        "Alfa (uV²)",
-        "Beta (uV²)"
+        "Delta (µV²)",
+        "Theta (µV²)",
+        "Alfa (µV²)",
+        "Beta (µV²)",
+        "Amplitude pico a pico (µV)",
+        "RMS (µV)"
     ];
 
-    // Percorre os títulos para criar as células do cabeçalho.
-    colunas.forEach((titulo) => {
+    // Cria as células do cabeçalho.
+    colunas.forEach(titulo => {
 
-        // Cria uma célula de cabeçalho.
+        // Cria uma célula de título.
         const celula = document.createElement("th");
 
-        // Escreve o título da coluna.
+        // Define o texto do título.
         celula.textContent = titulo;
 
         // Adiciona a célula ao cabeçalho.
         cabecalho.appendChild(celula);
     });
 
-    // Cria a área de cabeçalho da tabela.
+    // Cria a área do cabeçalho.
     const thead = document.createElement("thead");
 
-    // Coloca a linha de títulos dentro do cabeçalho.
+    // Adiciona a linha de títulos.
     thead.appendChild(cabecalho);
 
     // Adiciona o cabeçalho à tabela.
     tabela.appendChild(thead);
 
-    // Cria a área que receberá os dados.
+    // Cria o corpo da tabela.
     const corpo = document.createElement("tbody");
 
     // Percorre os registros de potência de cada canal.
-    potencias.forEach((registro) => {
+    potencias.forEach(registro => {
 
-        // Cria uma nova linha para o canal.
+        // Cria uma linha para o canal.
         const linha = document.createElement("tr");
 
-        // Cria a célula com o nome do canal.
+        // Cria a célula do nome do canal.
         const celulaCanal = document.createElement("td");
 
-        // Preenche a célula com o nome do canal.
+        // Preenche o nome do canal.
         celulaCanal.textContent = registro.canal;
 
-        // Adiciona o nome do canal à linha.
+        // Adiciona o canal à linha.
         linha.appendChild(celulaCanal);
 
         // Percorre as quatro bandas de frequência.
-        ["delta", "theta", "alfa", "beta"].forEach((banda) => {
+        ["delta", "theta", "alfa", "beta"].forEach(banda => {
 
-            // Cria uma célula para o valor da banda.
+            // Cria uma célula para a potência.
             const celula = document.createElement("td");
 
-            // Obtém o valor da banda no registro atual.
+            // Obtém o valor da banda.
             const valor = registro[banda];
 
-            // Exibe o valor com duas casas decimais, se for numérico.
-            celula.textContent = Number.isFinite(Number(valor))
-                ? Number(valor).toFixed(2)
+            // Exibe o valor quando for numérico.
+            celula.textContent = typeof valor === "number" && Number.isFinite(valor)
+                ? valor.toFixed(2)
                 : "—";
 
             // Adiciona a célula à linha.
             linha.appendChild(celula);
         });
 
-        // Adiciona a linha do canal ao corpo da tabela.
+        // Procura as métricas do canal no registro do Matheus.
+        const metricas = registroCruzamento?.metricas?.[registro.canal];
+
+        // Obtém amplitude e RMS.
+        const valoresMetricas = [
+            metricas?.amplitude_pico_a_pico,
+            metricas?.rms
+        ];
+
+        // Adiciona amplitude e RMS à linha.
+        valoresMetricas.forEach(valor => {
+
+            // Cria uma célula para a métrica.
+            const celula = document.createElement("td");
+
+            // Exibe o valor ou um traço quando não estiver disponível.
+            celula.textContent = typeof valor === "number" && Number.isFinite(valor)
+                ? valor.toFixed(2)
+                : "—";
+
+            // Adiciona a célula à linha.
+            linha.appendChild(celula);
+        });
+
+        // Adiciona a linha ao corpo da tabela.
         corpo.appendChild(linha);
     });
 
-    // Coloca os dados dentro da tabela.
+    // Adiciona os dados à tabela.
     tabela.appendChild(corpo);
 
     // Exibe a tabela na página.
     area.appendChild(tabela);
 }
+
 
 
 // cria a funcao qu vai receber a janela e  abre o bloco todo 
