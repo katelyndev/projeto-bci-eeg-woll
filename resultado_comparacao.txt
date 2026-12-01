@@ -1,0 +1,68 @@
+
+=== PARTICIPANTE 1 ===
+
+Canal: Fpz-Cz_uV
+
+  Estado: Vigilia
+  Janelas: 1997
+  Amplitude mediana: 190.64 µV
+  Amplitude máxima: 353.05 µV
+  Potência Delta média: 375.50 µV²
+  Correlação amplitude/Delta: 0.639
+
+  Estado: Sono profundo
+  Janelas: 220
+  Amplitude mediana: 190.27 µV
+  Amplitude máxima: 260.31 µV
+  Potência Delta média: 847.85 µV²
+  Correlação amplitude/Delta: 0.677
+
+Canal: Pz-Oz_uV
+
+  Estado: Vigilia
+  Janelas: 1997
+  Amplitude mediana: 72.27 µV
+  Amplitude máxima: 333.40 µV
+  Potência Delta média: 27.09 µV²
+  Correlação amplitude/Delta: 0.602
+
+  Estado: Sono profundo
+  Janelas: 220
+  Amplitude mediana: 135.85 µV
+  Amplitude máxima: 286.09 µV
+  Potência Delta média: 322.19 µV²
+  Correlação amplitude/Delta: 0.645
+
+=== PARTICIPANTE 2 ===
+
+Canal: Fpz-Cz_uV
+
+  Estado: Vigilia
+  Janelas: 1856
+  Amplitude mediana: 229.61 µV
+  Amplitude máxima: 383.39 µV
+  Potência Delta média: 594.40 µV²
+  Correlação amplitude/Delta: 0.638
+
+  Estado: Sono profundo
+  Janelas: 105
+  Amplitude mediana: 152.34 µV
+  Amplitude máxima: 193.49 µV
+  Potência Delta média: 498.73 µV²
+  Correlação amplitude/Delta: 0.520
+
+Canal: Pz-Oz_uV
+
+  Estado: Vigilia
+  Janelas: 1856
+  Amplitude mediana: 114.03 µV
+  Amplitude máxima: 217.30 µV
+  Potência Delta média: 32.95 µV²
+  Correlação amplitude/Delta: 0.405
+
+  Estado: Sono profundo
+  Janelas: 105
+  Amplitude mediana: 102.46 µV
+  Amplitude máxima: 141.40 µV
+  Potência Delta média: 166.78 µV²
+  Correlação amplitude/Delta: 0.576

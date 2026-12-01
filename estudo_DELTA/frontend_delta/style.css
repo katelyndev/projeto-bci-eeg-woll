@@ -1,0 +1,133 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #101827;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+h1 {
+    color: #48e0c2;
+    margin-bottom: 15px;
+}
+
+p {
+    margin: 20px 0;
+    color: #cbd5e1;
+}
+
+/* ROSTO */
+
+.rosto {
+    --fechamento: 0;
+
+    width: 220px;
+    height: 260px;
+    background-color: #f2c6a0;
+    border-radius: 48%;
+    margin: 45px auto;
+    position: relative;
+    box-shadow: 0 0 35px rgba(72, 224, 194, 0.15);
+}
+
+/* POSICIONAMENTO DOS OLHOS */
+
+.olhos {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    position: absolute;
+    top: 95px;
+    width: 100%;
+    height: 42px;
+    padding: 0 35px;
+}
+
+/* OLHOS COM FECHAMENTO GRADUAL */
+
+.olho {
+    width: 42px;
+
+    height: calc(42px - 37px * var(--fechamento));
+
+    background-color: white;
+    border: 4px solid #49362f;
+    border-radius: 50%;
+    position: relative;
+    overflow: hidden;
+
+    transition:
+        height 0.5s ease,
+        background-color 0.5s ease;
+}
+
+/* PUPILAS */
+
+.olho::after {
+    content: "";
+    width: 17px;
+    height: 17px;
+    background-color: #34495e;
+    border-radius: 50%;
+    position: absolute;
+    top: 9px;
+    left: 9px;
+
+    opacity: calc(1 - var(--fechamento));
+
+    transition: opacity 0.5s ease;
+}
+
+/* OLHOS TOTALMENTE FECHADOS */
+
+.rosto.dormindo .olho {
+    background-color: #49362f;
+}
+
+.rosto.dormindo .olho::after {
+    display: none;
+}
+
+/* BOCA */
+
+.boca {
+    position: absolute;
+    width: 65px;
+    height: 25px;
+    border-bottom: 5px solid #9b5b57;
+    border-radius: 50%;
+    bottom: 45px;
+    left: 77px;
+}
+
+/* BOTÕES */
+
+button {
+    background-color: #48e0c2;
+    color: #101827;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    margin: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #2db99f;
+}
+
+/* STATUS DA ANÁLISE */
+
+#status {
+    font-weight: bold;
+    color: #48e0c2;
+}

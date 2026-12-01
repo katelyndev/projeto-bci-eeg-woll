@@ -1,0 +1,184 @@
+
+=======================================================
+=== PARTICIPANTE 1 ===
+=======================================================
+
+Canal: Fpz-Cz_uV
+
+  Estado: Vigilia
+  Janelas analisadas: 1997
+
+  --- Amplitude do sinal ---
+  Amplitude mediana: 190.64 µV
+  Amplitude máxima: 353.05 µV
+
+  --- Potência Delta ---
+  Média Delta: 375.50 µV²
+  Mediana Delta: 347.37 µV²
+  Correlação amplitude/Delta: 0.639
+
+  --- Investigação de valores extremos ---
+  Percentil 95: 743.14 µV²
+  Janelas acima do percentil 95: 100
+  Média original: 375.50 µV²
+  Média sem os valores mais elevados: 348.28 µV²
+  Redução da média: 7.25%
+
+  Estado: Sono profundo
+  Janelas analisadas: 220
+
+  --- Amplitude do sinal ---
+  Amplitude mediana: 190.27 µV
+  Amplitude máxima: 260.31 µV
+
+  --- Potência Delta ---
+  Média Delta: 847.85 µV²
+  Mediana Delta: 787.88 µV²
+  Correlação amplitude/Delta: 0.677
+
+  --- Investigação de valores extremos ---
+  Percentil 95: 1583.33 µV²
+  Janelas acima do percentil 95: 11
+  Média original: 847.85 µV²
+  Média sem os valores mais elevados: 800.40 µV²
+  Redução da média: 5.60%
+
+  --- Comparação final ---
+  Mediana Delta na vigília: 347.37 µV²
+  Mediana Delta no sono profundo: 787.88 µV²
+
+Canal: Pz-Oz_uV
+
+  Estado: Vigilia
+  Janelas analisadas: 1997
+
+  --- Amplitude do sinal ---
+  Amplitude mediana: 72.27 µV
+  Amplitude máxima: 333.40 µV
+
+  --- Potência Delta ---
+  Média Delta: 27.09 µV²
+  Mediana Delta: 19.76 µV²
+  Correlação amplitude/Delta: 0.602
+
+  --- Investigação de valores extremos ---
+  Percentil 95: 59.01 µV²
+  Janelas acima do percentil 95: 100
+  Média original: 27.09 µV²
+  Média sem os valores mais elevados: 21.35 µV²
+  Redução da média: 21.18%
+
+  Estado: Sono profundo
+  Janelas analisadas: 220
+
+  --- Amplitude do sinal ---
+  Amplitude mediana: 135.85 µV
+  Amplitude máxima: 286.09 µV
+
+  --- Potência Delta ---
+  Média Delta: 322.19 µV²
+  Mediana Delta: 277.54 µV²
+  Correlação amplitude/Delta: 0.645
+
+  --- Investigação de valores extremos ---
+  Percentil 95: 653.36 µV²
+  Janelas acima do percentil 95: 11
+  Média original: 322.19 µV²
+  Média sem os valores mais elevados: 299.27 µV²
+  Redução da média: 7.11%
+
+  --- Comparação final ---
+  Mediana Delta na vigília: 19.76 µV²
+  Mediana Delta no sono profundo: 277.54 µV²
+
+=======================================================
+=== PARTICIPANTE 2 ===
+=======================================================
+
+Canal: Fpz-Cz_uV
+
+  Estado: Vigilia
+  Janelas analisadas: 1856
+
+  --- Amplitude do sinal ---
+  Amplitude mediana: 229.61 µV
+  Amplitude máxima: 383.39 µV
+
+  --- Potência Delta ---
+  Média Delta: 594.40 µV²
+  Mediana Delta: 532.47 µV²
+  Correlação amplitude/Delta: 0.638
+
+  --- Investigação de valores extremos ---
+  Percentil 95: 1298.74 µV²
+  Janelas acima do percentil 95: 93
+  Média original: 594.40 µV²
+  Média sem os valores mais elevados: 542.32 µV²
+  Redução da média: 8.76%
+
+  Estado: Sono profundo
+  Janelas analisadas: 105
+
+  --- Amplitude do sinal ---
+  Amplitude mediana: 152.34 µV
+  Amplitude máxima: 193.49 µV
+
+  --- Potência Delta ---
+  Média Delta: 498.73 µV²
+  Mediana Delta: 479.46 µV²
+  Correlação amplitude/Delta: 0.520
+
+  --- Investigação de valores extremos ---
+  Percentil 95: 749.36 µV²
+  Janelas acima do percentil 95: 6
+  Média original: 498.73 µV²
+  Média sem os valores mais elevados: 480.01 µV²
+  Redução da média: 3.75%
+
+  --- Comparação final ---
+  Mediana Delta na vigília: 532.47 µV²
+  Mediana Delta no sono profundo: 479.46 µV²
+
+Canal: Pz-Oz_uV
+
+  Estado: Vigilia
+  Janelas analisadas: 1856
+
+  --- Amplitude do sinal ---
+  Amplitude mediana: 114.03 µV
+  Amplitude máxima: 217.30 µV
+
+  --- Potência Delta ---
+  Média Delta: 32.95 µV²
+  Mediana Delta: 24.18 µV²
+  Correlação amplitude/Delta: 0.405
+
+  --- Investigação de valores extremos ---
+  Percentil 95: 84.64 µV²
+  Janelas acima do percentil 95: 93
+  Média original: 32.95 µV²
+  Média sem os valores mais elevados: 26.66 µV²
+  Redução da média: 19.07%
+
+  Estado: Sono profundo
+  Janelas analisadas: 105
+
+  --- Amplitude do sinal ---
+  Amplitude mediana: 102.46 µV
+  Amplitude máxima: 141.40 µV
+
+  --- Potência Delta ---
+  Média Delta: 166.78 µV²
+  Mediana Delta: 149.86 µV²
+  Correlação amplitude/Delta: 0.576
+
+  --- Investigação de valores extremos ---
+  Percentil 95: 292.92 µV²
+  Janelas acima do percentil 95: 6
+  Média original: 166.78 µV²
+  Média sem os valores mais elevados: 157.43 µV²
+  Redução da média: 5.60%
+
+  --- Comparação final ---
+  Mediana Delta na vigília: 24.18 µV²
+  Mediana Delta no sono profundo: 149.86 µV²

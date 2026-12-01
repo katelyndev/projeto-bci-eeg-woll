@@ -1,0 +1,44 @@
+/home/woll-ai/projeto-bci-eeg-woll/estudo_DELTA/investigar_qualidade_delta.py:26: RuntimeWarning: Channels contain different highpass filters. Highest filter setting will be stored.
+  raw = mne.io.read_raw_edf(
+/home/woll-ai/projeto-bci-eeg-woll/estudo_DELTA/investigar_qualidade_delta.py:26: RuntimeWarning: Channels contain different lowpass filters. Lowest filter setting will be stored.
+  raw = mne.io.read_raw_edf(
+/home/woll-ai/projeto-bci-eeg-woll/estudo_DELTA/investigar_qualidade_delta.py:26: RuntimeWarning: Highpass cutoff frequency 16.0 is greater than lowpass cutoff frequency 0.7, setting values to 0 and Nyquist.
+  raw = mne.io.read_raw_edf(
+/home/woll-ai/projeto-bci-eeg-woll/estudo_DELTA/investigar_qualidade_delta.py:26: RuntimeWarning: Channels contain different highpass filters. Highest filter setting will be stored.
+  raw = mne.io.read_raw_edf(
+/home/woll-ai/projeto-bci-eeg-woll/estudo_DELTA/investigar_qualidade_delta.py:26: RuntimeWarning: Channels contain different lowpass filters. Lowest filter setting will be stored.
+  raw = mne.io.read_raw_edf(
+/home/woll-ai/projeto-bci-eeg-woll/estudo_DELTA/investigar_qualidade_delta.py:26: RuntimeWarning: Highpass cutoff frequency 16.0 is greater than lowpass cutoff frequency 0.7, setting values to 0 and Nyquist.
+  raw = mne.io.read_raw_edf(
+
+=== PARTICIPANTE 1 ===
+
+Canal: EEG Fpz-Cz
+Janelas avaliadas: 2650
+Amplitude mediana: 182.86 µV
+Percentil 95: 248.65 µV
+Maior amplitude: 353.05 µV
+Janelas acima do percentil 95: 133
+
+Canal: EEG Pz-Oz
+Janelas avaliadas: 2650
+Amplitude mediana: 74.28 µV
+Percentil 95: 152.41 µV
+Maior amplitude: 333.40 µV
+Janelas acima do percentil 95: 133
+
+=== PARTICIPANTE 2 ===
+
+Canal: EEG Fpz-Cz
+Janelas avaliadas: 2802
+Amplitude mediana: 200.46 µV
+Percentil 95: 288.34 µV
+Maior amplitude: 383.39 µV
+Janelas acima do percentil 95: 140
+
+Canal: EEG Pz-Oz
+Janelas avaliadas: 2802
+Amplitude mediana: 100.34 µV
+Percentil 95: 146.28 µV
+Maior amplitude: 253.80 µV
+Janelas acima do percentil 95: 141

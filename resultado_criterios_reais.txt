@@ -1,0 +1,36 @@
+/home/woll-ai/projeto-bci-eeg-woll/estudo_DELTA/testar_criterios_reais_delta.py:34: RuntimeWarning: Channels contain different highpass filters. Highest filter setting will be stored.
+  raw = mne.io.read_raw_edf(
+/home/woll-ai/projeto-bci-eeg-woll/estudo_DELTA/testar_criterios_reais_delta.py:34: RuntimeWarning: Channels contain different lowpass filters. Lowest filter setting will be stored.
+  raw = mne.io.read_raw_edf(
+/home/woll-ai/projeto-bci-eeg-woll/estudo_DELTA/testar_criterios_reais_delta.py:34: RuntimeWarning: Highpass cutoff frequency 16.0 is greater than lowpass cutoff frequency 0.7, setting values to 0 and Nyquist.
+  raw = mne.io.read_raw_edf(
+/home/woll-ai/projeto-bci-eeg-woll/estudo_DELTA/testar_criterios_reais_delta.py:34: RuntimeWarning: Channels contain different highpass filters. Highest filter setting will be stored.
+  raw = mne.io.read_raw_edf(
+/home/woll-ai/projeto-bci-eeg-woll/estudo_DELTA/testar_criterios_reais_delta.py:34: RuntimeWarning: Channels contain different lowpass filters. Lowest filter setting will be stored.
+  raw = mne.io.read_raw_edf(
+/home/woll-ai/projeto-bci-eeg-woll/estudo_DELTA/testar_criterios_reais_delta.py:34: RuntimeWarning: Highpass cutoff frequency 16.0 is greater than lowpass cutoff frequency 0.7, setting values to 0 and Nyquist.
+  raw = mne.io.read_raw_edf(
+
+=== PARTICIPANTE 1 ===
+Frequência: 100.0 Hz
+Janelas de 30 segundos: 2650
+
+--- RESUMO ---
+Aceitas: 2650
+Revisar: 0
+Suspensas: 0
+
+--- ALERTAS POR CANAL ---
+Nenhum alerta identificado.
+
+=== PARTICIPANTE 2 ===
+Frequência: 100.0 Hz
+Janelas de 30 segundos: 2802
+
+--- RESUMO ---
+Aceitas: 2802
+Revisar: 0
+Suspensas: 0
+
+--- ALERTAS POR CANAL ---
+Nenhum alerta identificado.
