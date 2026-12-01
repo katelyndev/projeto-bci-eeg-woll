@@ -17,7 +17,7 @@ casos = [
      janelas[0], ["F3"], "permitido_teste"),
 
     ("P8 com problema e necessário",
-     janelas[0], ["F3", "P8"], "sem_decisao"),
+     janelas[0], ["F3", "P8"], "suspensa"),
 
     ("Janela seguinte sem alertas",
      janelas[2], ["F3", "P8"], "permitido_teste")
