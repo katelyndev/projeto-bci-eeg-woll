@@ -8,8 +8,8 @@ PASTA = Path(__file__).resolve().parent
 
 ARQUIVO = PASTA / "delta_vigilia_participante2.csv"
 
-INICIO = 57072.0
-FIM = 57077.0
+INICIO = 3237.0
+FIM = 3239.0
 
 tempos = []
 fpz_cz = []

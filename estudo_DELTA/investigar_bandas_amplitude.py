@@ -1,3 +1,4 @@
+
 from pathlib import Path
 import csv
 import json
@@ -21,11 +22,11 @@ BANDAS = {
     "beta": (13.0, 30.0),
 }
 
+
 def calcular_metricas(sinal):
     sinal = np.asarray(sinal, dtype=float)
 
     amplitude = float(np.ptp(sinal))
-
     rms = float(np.sqrt(np.mean(sinal ** 2)))
 
     frequencias, psd = welch(
@@ -37,10 +38,16 @@ def calcular_metricas(sinal):
     potencias = {}
 
     for banda, (minimo, maximo) in BANDAS.items():
-        indices = (
-            (frequencias >= minimo) &
-            (frequencias <= maximo)
-        )
+        if banda == "beta":
+            indices = (
+                (frequencias >= minimo) &
+                (frequencias <= maximo)
+            )
+        else:
+            indices = (
+                (frequencias >= minimo) &
+                (frequencias < maximo)
+            )
 
         potencias[banda] = float(
             np.trapezoid(psd[indices], frequencias[indices])
@@ -61,16 +68,6 @@ def calcular_metricas(sinal):
         "beta_relativa": float(potencia_beta_relativa)
     }
 
-FONTES = {
-    "Participante 1": {
-        "Vigília": "delta_vigilia.csv",
-        "Sono profundo": "delta_sono_profundo.csv",
-    },
-    "Participante 2": {
-        "Vigília": "delta_vigilia_participante2.csv",
-        "Sono profundo": "delta_sono_profundo_participante2.csv",
-    },
-}
 
 FONTES = {
     "Participante 1": {
@@ -82,6 +79,7 @@ FONTES = {
         "Sono profundo": "delta_sono_profundo_participante2.csv",
     },
 }
+
 
 def analisar_arquivo(arquivo):
     caminho = PASTA / arquivo
@@ -102,7 +100,11 @@ def analisar_arquivo(arquivo):
                 diferenca = tempo - tempo_anterior
 
                 if (
-                    not np.isclose(diferenca, 1 / FREQUENCIA, atol=0.001)
+                    not np.isclose(
+                        diferenca,
+                        1 / FREQUENCIA,
+                        atol=0.001
+                    )
                     or estagio != estagio_anterior
                 ):
                     janela = []
@@ -134,6 +136,7 @@ def analisar_arquivo(arquivo):
 
     return resultados
 
+
 def main():
     todos_resultados = []
 
@@ -162,90 +165,6 @@ def main():
     print("\nAnálise concluída!")
     print(f"Total de janelas: {len(todos_resultados)}")
     print(f"Resultado salvo em: {destino}")
-
-
-if __name__ == "__main__":
-    main()
-
-    from pathlib import Path
-import json
-import numpy as np
-
-PASTA = Path(__file__).resolve().parent
-
-arquivo = PASTA / "investigacao_bandas_amplitude.json"
-
-with open(arquivo, "r", encoding="utf-8") as f:
-    dados = json.load(f)
-
-    def calcular_estatisticas(valores):
-    return {
-        "media": float(np.mean(valores)),
-        "mediana": float(np.median(valores)),
-        "minimo": float(np.min(valores)),
-        "maximo": float(np.max(valores))
-    }
-
-def agrupar_dados(dados):
-    grupos = {}
-
-    for registro in dados:
-        participante = registro["participante"]
-        condicao = registro["condicao"]
-
-        for canal, metricas in registro["metricas"].items():
-            chave = (participante, condicao, canal)
-
-            if chave not in grupos:
-                grupos[chave] = {
-                    "rms": [],
-                    "amplitude_pico_a_pico": [],
-                    "delta": [],
-                    "theta": [],
-                    "alfa": [],
-                    "beta": [],
-                    "beta_relativa": []
-                }
-
-            for metrica in ["rms", "amplitude_pico_a_pico", "beta_relativa"]:
-                grupos[chave][metrica].append(metricas[metrica])
-
-            for banda in ["delta", "theta", "alfa", "beta"]:
-                grupos[chave][banda].append(
-                    metricas["potencias"][banda]
-                )
-
-    return grupos
-
-    def main():
-    grupos = agrupar_dados(dados)
-
-    print(f"Total de janelas analisadas: {len(dados)}")
-    print(f"Total de grupos: {len(grupos)}")
-
-    for (participante, condicao, canal), metricas in grupos.items():
-
-        print("\n" + "=" * 55)
-        print(f"{participante} | {condicao} | {canal}")
-        print("=" * 55)
-
-        for nome, valores in metricas.items():
-
-            if nome == "beta_relativa":
-                valores = [valor * 100 for valor in valores]
-                unidade = "%"
-            elif nome in ["rms", "amplitude_pico_a_pico"]:
-                unidade = "µV"
-            else:
-                unidade = "µV²"
-
-            estatisticas = calcular_estatisticas(valores)
-
-            print(f"\n{nome.upper()} ({unidade})")
-            print(f"Média:   {estatisticas['media']:.2f}")
-            print(f"Mediana: {estatisticas['mediana']:.2f}")
-            print(f"Mínimo:  {estatisticas['minimo']:.2f}")
-            print(f"Máximo:  {estatisticas['maximo']:.2f}")
 
 
 if __name__ == "__main__":
