@@ -7,118 +7,97 @@ Verificar janelas do sinal original, antes dos filtros, procurando:
 - Canais constantes: todas as amostras do canal na janela são iguais.
 - Valores inválidos: presença de NaN ou infinito.
 
-Nenhum alerta encontrado não garante ausência de outros ruídos.
+A ausência desses alertas não garante que o sinal esteja livre de outros ruídos.
 
-## Gravação usada nesta primeira versão
+## Gravação usada nos testes
 
-- Arquivo: beta_concentracao/S003E01.edf
-- Recorte: primeiros 60 segundos, usado como Relax1.
-- Canais: todos os 14, incluindo P8.
+- Arquivo: `beta_concentracao/S003E01.edf`
+- Recorte principal: primeiros 60 segundos.
+- Canais: 14, incluindo P8.
 - Frequência: 256 Hz.
 - Unidade: uV.
 - Janelas: 4 segundos, sem sobreposição.
 
-A leitura está configurada especificamente para esse arquivo e recorte.
-
 ## Função de verificação
 
-Arquivo: validar_sinal/qualidade.py
+Arquivo: `validar_sinal/qualidade.py`
 
+```python
 validar_qualidade(dados, nomes_canais)
+```
 
 Entrada:
 - Matriz de canais × amostras.
 - Nomes dos canais na mesma ordem das linhas.
 
 Retorno:
-- Lista de alertas com os campos canal e motivo.
-- Motivos: canal_constante ou valor_invalido.
-- Lista vazia quando nenhuma dessas situações é detectada.
+- Lista de alertas com os campos `canal` e `motivo`.
+- Motivos possíveis: `canal_constante` ou `valor_invalido`.
+- Lista vazia quando nenhum desses problemas é detectado.
 
-Entrada malformada gera erro; não é devolvida como lista vazia.
+Entradas malformadas geram `ValueError`.
 
 ## Leitura e preparação das janelas
 
-Arquivo: validar_sinal/ler_gravacao.py
+Arquivo: `validar_sinal/ler_gravacao.py`
 
-Uso a partir da raiz do projeto:
+A função `preparar_gravacao` recebe três argumentos obrigatórios:
 
-```python
-from validar_sinal.ler_gravacao import preparar_gravacao
+- `arquivo`: caminho da gravação EDF.
+- `duracao_segundos`: duração do trecho que será lido.
+- `canais`: canais que serão analisados.
 
-janelas = preparar_gravacao()
-```
+Também permite informar `segundos_por_janela`, cujo padrão é 4 segundos.
 
-A função retorna uma lista de janelas. Cada janela contém:
+Cada janela retornada contém:
+- `dados`: matriz NumPy de canais × amostras.
+- `frequencia_amostragem`: frequência em Hz.
+- `nomes_canais`: nomes na ordem das linhas.
+- `unidade`: unidade do sinal.
+- `inicio` e `fim`: limites da janela em segundos.
+- `alertas`: problemas encontrados naquela janela.
 
-- dados: matriz NumPy de canais × amostras.
-- frequencia_amostragem: frequência em Hz.
-- nomes_canais: nomes na ordem das linhas.
-- unidade: uV.
-- inicio: início da janela em segundos.
-- fim: limite final da janela em segundos.
-- alertas: lista de problemas daquela janela.
+O intervalo inclui o início e exclui o limite final. Os tempos são relativos ao recorte analisado.
 
-O intervalo inclui o início e exclui o limite final.
-Início e fim são relativos ao recorte analisado.
+A função imprime informações de diagnóstico no terminal. Não aplica filtros, não exclui canais e não salva novas gravações.
 
-A função também imprime informações de diagnóstico no terminal.
-Não aplica filtros, não exclui canais e não salva novas gravações.
+Somente janelas completas são retornadas. Caso sobre um trecho menor que a duração de uma janela, ele é informado no terminal e não gera uma janela adicional.
 
-## Trecho final incompleto
+## Integração com a regra de qualidade
 
-Somente janelas completas são retornadas.
-A duração da sobra é informada no terminal.
-A sobra não gera janela para decisão nem alerta de canal defeituoso.
+Arquivo: `validar_sinal/tela/regra_qualidade.py`
 
-## Responsabilidade da integração
+A função `decidir_com_qualidade` recebe:
+- Os alertas encontrados na janela.
+- Os canais necessários para a análise.
+- A decisão normal da análise.
 
-Usar os alertas e a configuração de canais necessários para decidir
-se o processamento daquela janela pode continuar.
+Comportamento:
+- Sem alertas em canais necessários: mantém a decisão normal.
+- Alerta em canal não necessário: mantém a decisão normal.
+- Alerta em canal necessário: retorna `suspensa`.
 
-Problema em canal necessário deve suspender a previsão.
-Sem decisão é um estado diferente de 0 e 1.
-
-Os dados são retornados como matrizes NumPy para uso em Python.
-O pacote inteiro não deve ser enviado diretamente como JSON à tela.
+A regra utiliza os alertas já identificados pela função de qualidade; não verifica o sinal diretamente.
 
 ## Como executar os testes
 
-Com o ambiente virtual ativado, na raiz do projeto:
+Com o ambiente virtual ativado e a partir da raiz do projeto:
 
 ```bash
-python -m validar_sinal.teste_qualidade
-python -m validar_sinal.teste_retorno
+python3 -m validar_sinal.teste_qualidade
+python3 -m validar_sinal.teste_retorno
+python3 -m validar_sinal.teste_integracao
+python3 -m validar_sinal.tela.teste_regra
 ```
 
 ## Resultados verificados
 
-- Canal constante detectado no exemplo controlado.
-- NaN e infinito detectados nos exemplos controlados.
-- Lista vazia no exemplo sem esses problemas.
-- P8 constante em 0–4 e 4–8 segundos da gravação.
-- Retorno de 15 janelas, cada uma com formato (14, 1024).
-- Importação e chamada do leitor por outro módulo.
-- Com recorte temporário de 61 segundos: 15 janelas e sobra de 1 segundo.
-- Quantidade de nomes diferente da quantidade de canais gera erro.
-- Janela sem amostras gera erro.
-- Dados em uma dimensão geram erro.
-- Integração com a regra de qualidade usando alertas da gravação real:
-  alerta em canal não necessário permite continuar;
-  alerta em canal necessário retorna sem_decisao;
-  janela posterior sem alertas permite continuar.
+- Identificação de canais constantes.
+- Identificação de valores NaN e infinito.
+- Lista vazia para sinais sem os problemas verificados.
+- Rejeição de entradas inválidas.
+- Validação da estrutura retornada por `preparar_gravacao`.
+- Identificação de P8 constante nos intervalos de 0–4 e 4–8 segundos da gravação S003E01.
+- Integração com a regra: alerta em canal não necessário permite continuar; alerta em canal necessário suspende; janela sem alertas mantém a decisão normal.
 
-  # Arquivo de saída da tela
-
-O `tela/janelas_reais.json` é a saída de teste do `tela/gerar_janelas_reais.py`, gerada a partir da gravação `beta_concentracao/S003E01.edf` (primeiros 60 segundos, 15 janelas de 4 segundos). Ele é regenerado quando a gravação ou a verificação mudar. Todas as janelas saem com `estado: "aguardando"`, porque ainda não há análise ligada a esse pipeline.
-
-## Gravações de concentração usadas nos testes
-
-Todas as gravações têm 14 canais, 256 Hz e 60 segundos lidos pelo leitor (`ler_gravacao.py`).
-
-| Arquivo | Origem | Resultado da verificação |
-|---|---|---|
-| `beta_concentracao/S003E01.edf` | Mendeley, DOI 10.17632/8c26dn6c7w.1, convertida para os testes de concentração | P8 constante em 0–4 s e 4–8 s; demais janelas sem alerta |
-| `beta_concentracao/S001E01.edf` | Mendeley, DOI 10.17632/8c26dn6c7w.1 | P8 constante em 48–60 s; demais janelas sem alerta |
-| `beta_concentracao/S002E01.edf` | Mendeley, DOI 10.17632/8c26dn6c7w.1 | P8 constante em 40–44 s, 44–48 s e 56–60 s; demais janelas sem alerta |
-
+Os quatro módulos de testes automatizados foram executados localmente e passaram. 

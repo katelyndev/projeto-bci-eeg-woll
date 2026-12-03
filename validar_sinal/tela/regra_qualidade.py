@@ -1,7 +1,9 @@
 # REGRA DE QUALIDADE
 # Decide se uma janela pode ser avaliada, cruzando os alertas de qualidade com os canais que a análise usa. Não lê gravações, não usa Flask(servidor web que responde pedidos de uma pag web) e não altera nenhum dado: só recebe informações e devolve um estado
 
-# recebe os alertas da janela, os canis que a analise usa e a decisao normal da analise devolve "sem_decisao" se um canal necessario tiver problema, senao devolve a decisao normal 
+# Recebe os alertas da janela, os canais necessários e a decisão normal.
+# Se algum canal necessário apresentar problema, retorna "suspensa".
+# Caso contrário, mantém a decisão normal da análise.
 def decidir_com_qualidade(alertas, canais_necessarios, decisao_normal):
     # percorre cada alerta encontrado na janela, um por vez 
     for alerta in alertas:
