@@ -215,8 +215,17 @@ def carregar_dados(arquivo):
                     # Verifica se o trecho apresenta algum alerta de qualidade
                     alertas = validar_qualidade(sinal.reshape(1, -1), [canal])
 
-                    potencia = calcular_potencia(sinal)
-                    metricas = calcular_metricas_amplitude(sinal)
+                    # Evita calcular métricas em trechos com valores inválidos
+                    if np.all(np.isfinite(sinal)):
+                        potencia = calcular_potencia(sinal)
+                        metricas = calcular_metricas_amplitude(sinal)
+
+                    else:
+                        potencia = np.nan
+                        metricas = {
+                            "amplitude_pico_a_pico": np.nan,
+                            "rms": np.nan
+                        }
 
                     dados[canal]["potencias"].append(potencia)
                     dados[canal]["amplitudes"].append(metricas["amplitude_pico_a_pico"])
@@ -244,17 +253,58 @@ def carregar_dados(arquivo):
     return dados
 
 
-
 def analisar_canal(potencias, amplitudes, rms, tempos, alertas):
-    resultados = np.array(potencias)
-    resultados_amplitude = np.array(amplitudes)
-    resultados_rms = np.array(rms)
+    resultados = np.array(potencias, dtype=float)
+    resultados_amplitude = np.array(amplitudes, dtype=float)
+    resultados_rms = np.array(rms, dtype=float)
 
-    mediana, mad = calcular_referencia(resultados)
+    # Identifica quais trechos possuem métricas válidas
+    validos = (
+        np.isfinite(resultados)
+        & np.isfinite(resultados_amplitude)
+        & np.isfinite(resultados_rms)
+    )
 
-    limite = calcular_limite(mediana, mad)
+    # Inicializa as referências e os limites
+    mediana = mad = limite = np.nan
+    mediana_amplitude = mad_amplitude = limite_amplitude = np.nan
+    mediana_rms = mad_rms = limite_rms = np.nan
 
-    suspeitos = resultados > limite
+    # Calcula as referências e os limites das três métricas
+    if np.any(validos):
+        mediana, mad = calcular_referencia(resultados[validos])
+        limite = calcular_limite(mediana, mad)
+
+        mediana_amplitude, mad_amplitude = calcular_referencia(
+            resultados_amplitude[validos]
+        )
+        limite_amplitude = calcular_limite(
+            mediana_amplitude, mad_amplitude
+        )
+
+        mediana_rms, mad_rms = calcular_referencia(
+            resultados_rms[validos]
+        )
+        limite_rms = calcular_limite(
+            mediana_rms, mad_rms
+        )
+
+    # Inicializa as classificações
+    suspeitos = np.zeros(len(resultados), dtype=bool)
+    suspeitos_amplitude = np.zeros(len(resultados), dtype=bool)
+    suspeitos_rms = np.zeros(len(resultados), dtype=bool)
+
+    # Classifica os trechos válidos em cada métrica
+    if np.any(validos):
+        suspeitos[validos] = resultados[validos] > limite
+
+        suspeitos_amplitude[validos] = (
+            resultados_amplitude[validos] > limite_amplitude
+        )
+
+        suspeitos_rms[validos] = (
+            resultados_rms[validos] > limite_rms
+        )
 
     return {
         "potencias": resultados,
@@ -263,11 +313,19 @@ def analisar_canal(potencias, amplitudes, rms, tempos, alertas):
         "mad": mad,
         "limite": limite,
         "suspeitos": suspeitos,
+        "mediana_amplitude": mediana_amplitude,
+        "mad_amplitude": mad_amplitude,
+        "limite_amplitude": limite_amplitude,
+        "suspeitos_amplitude": suspeitos_amplitude,
+        "mediana_rms": mediana_rms,
+        "mad_rms": mad_rms,
+        "limite_rms": limite_rms,
+        "suspeitos_rms": suspeitos_rms,
+        "validos": validos,
         "amplitudes": resultados_amplitude,
         "rms": resultados_rms,
         "alertas": alertas
     }
-
 
 
 def analisar_arquivo(arquivo):
@@ -301,13 +359,113 @@ def exibir_resultados(nome_arquivo, resultados, arquivo):
     for canal, analise in resultados.items():
         quantidade = len(analise["potencias"])
         quantidade_suspeitos = np.sum(analise["suspeitos"])
+        quantidade_validos = np.sum(analise["validos"])
+        quantidade_invalidos = quantidade - quantidade_validos
+
+        # Identifica os trechos que possuem alertas de qualidade
+        com_alerta = np.array([
+            len(alertas) > 0
+            for alertas in analise["alertas"]
+        ])
+
+        validos = analise["validos"]
+        suspeitos = analise["suspeitos"]
+
+        # Comparação entre suspeitas e alertas
+        suspeitos_com_alerta = np.sum(suspeitos & com_alerta & validos)
+        suspeitos_sem_alerta = np.sum(suspeitos & ~com_alerta & validos)
+
+        demais_com_alerta = np.sum(~suspeitos & com_alerta & validos)
+        demais_sem_alerta = np.sum(~suspeitos & ~com_alerta & validos)
+
+        quantidade_com_alerta = np.sum(com_alerta)
 
         print(f"\nCanal: {canal}")
         print(f"Trechos analisados: {quantidade}")
+        print(f"Trechos válidos: {quantidade_validos}")
+        print(f"Trechos inválidos: {quantidade_invalidos}")
+        print(f"Trechos com alertas: {quantidade_com_alerta}")
+        print("\nRelação entre suspeitas e alertas:")
+        print(f"Suspeitos com alerta: {suspeitos_com_alerta}")
+        print(f"Suspeitos sem alerta: {suspeitos_sem_alerta}")
+        print(f"Demais trechos com alerta: {demais_com_alerta}")
+        print(f"Demais trechos sem alerta: {demais_sem_alerta}")
         print(f"Mediana: {analise['mediana']:.4f}")
         print(f"MAD: {analise['mad']:.4f}")
         print(f"Limite: {analise['limite']:.4f}")
         print(f"Trechos suspeitos: {quantidade_suspeitos}")
+        # Resultados das métricas de amplitude e RMS
+        suspeitos_potencia = analise["suspeitos"]
+        suspeitos_amplitude = analise["suspeitos_amplitude"]
+        suspeitos_rms = analise["suspeitos_rms"]
+        validos = analise["validos"]
+
+        total_validos = np.sum(validos)
+
+        print("\n--- Limites das métricas ---")
+
+        print(
+            f"Amplitude: mediana={analise['mediana_amplitude']:.4f} | "
+            f"MAD={analise['mad_amplitude']:.4f} | "
+            f"limite={analise['limite_amplitude']:.4f}"
+        )
+
+        print(
+            f"RMS: mediana={analise['mediana_rms']:.4f} | "
+            f"MAD={analise['mad_rms']:.4f} | "
+            f"limite={analise['limite_rms']:.4f}"
+        )
+
+        print("\n--- Trechos suspeitos por métrica ---")
+        print(f"Potência: {np.sum(suspeitos_potencia & validos)}")
+        print(f"Amplitude: {np.sum(suspeitos_amplitude & validos)}")
+        print(f"RMS: {np.sum(suspeitos_rms & validos)}")
+
+        print("\n--- Sobreposição entre métricas ---")
+        print(
+            "Potência + amplitude: "
+            f"{np.sum(suspeitos_potencia & suspeitos_amplitude & validos)}"
+        )
+        print(
+            "Potência + RMS: "
+            f"{np.sum(suspeitos_potencia & suspeitos_rms & validos)}"
+        )
+        print(
+            "Amplitude + RMS: "
+            f"{np.sum(suspeitos_amplitude & suspeitos_rms & validos)}"
+        )
+        print(
+            "As três métricas simultaneamente: "
+            f"{np.sum(suspeitos_potencia & suspeitos_amplitude & suspeitos_rms & validos)}"
+        )
+
+        # Comparação entre estratégias de combinação
+        pelo_menos_uma = (
+            suspeitos_potencia
+            | suspeitos_amplitude
+            | suspeitos_rms
+        ) & validos
+
+        pelo_menos_duas = (
+            (
+                suspeitos_potencia.astype(int)
+                + suspeitos_amplitude.astype(int)
+                + suspeitos_rms.astype(int)
+            ) >= 2
+        ) & validos
+
+        todas = (
+            suspeitos_potencia
+            & suspeitos_amplitude
+            & suspeitos_rms
+            & validos
+        )
+
+        print("\n--- Comparação das estratégias ---")
+        print(f"Pelo menos uma métrica: {np.sum(pelo_menos_uma)}")
+        print(f"Pelo menos duas métricas: {np.sum(pelo_menos_duas)}")
+        print(f"As três métricas: {np.sum(todas)}")
+
         potencias = analise["potencias"]
         tempos = analise["tempos"]
         # Correlação entre potência e amplitude pico a pico
@@ -393,12 +551,12 @@ def exibir_resultados(nome_arquivo, resultados, arquivo):
                     tempos[indice]
                 )
 
-                # plotar_amplitude(
-                #     sinal,
-                #     canal,
-                #     nome,
-                #     tempos[indice]
-                # )
+                plotar_amplitude(
+                    sinal,
+                    canal,
+                    nome,
+                    tempos[indice]
+                )
 
                 metricas = calcular_metricas_amplitude(sinal)
 
