@@ -17,23 +17,131 @@ let cruzamento = [];
 // Identifica o participante correspondente ao arquivo atual.
 const PARTICIPANTE_ATUAL = "Participante 2";
 
-// pocisao da janela so serve para mostras se é a primeira ...
+// Posição da janela exibida na sequência.
 let posicao = 0;
+let temporizadorJanelas = null;
+let instanciasGraficos = [];
 
-// Carrega os arquivos utilizados pela tela.
-async function carregar(){
+function destruirGraficos() {
+    for (const grafico of instanciasGraficos) {
+        if (grafico && typeof grafico.destroy === "function") {
+            grafico.destroy();
+        }
+    }
+    instanciasGraficos = [];
+}
 
-    // Carrega as janelas do participante.
-    const resposta = await fetch(ARQUIVO_DADOS);
-    janelas = await resposta.json();
+function registrarGrafico(contexto, configuracao) {
+    const grafico = new Chart(contexto, configuracao);
+    instanciasGraficos.push(grafico);
+    return grafico;
+}
 
-    // Carrega as métricas calculadas pelo Matheus.
-    const respostaCruzamento = await fetch("cruzamento_qualidade_potencias.json");
-    cruzamento = await respostaCruzamento.json();
+class ErroCarregamento extends Error {
+    constructor(tipo, recurso, mensagem) {
+        super(mensagem);
+        this.name = "ErroCarregamento";
+        this.tipo = tipo;
+        this.recurso = recurso;
+    }
+}
 
-    // Confirma no console a quantidade de registros carregados.
+// Busca e interpreta JSON, distinguindo transporte, status HTTP e sintaxe.
+async function buscarJson(url, recurso) {
+    let resposta;
+
+    try {
+        resposta = await fetch(url);
+    } catch (erro) {
+        throw new ErroCarregamento(
+            "rede",
+            recurso,
+            `Falha de rede ao carregar ${recurso}.`
+        );
+    }
+
+    if (!resposta.ok) {
+        throw new ErroCarregamento(
+            "http",
+            recurso,
+            `Erro HTTP ${resposta.status} ao carregar ${recurso}.`
+        );
+    }
+
+    try {
+        return await resposta.json();
+    } catch (erro) {
+        throw new ErroCarregamento(
+            "json",
+            recurso,
+            `JSON inválido recebido para ${recurso}.`
+        );
+    }
+}
+
+// Carrega os arquivos utilizados pela tela e só publica os dados após ambos validarem.
+async function carregar() {
+    janelas = [];
+    cruzamento = [];
+
+    const janelasCarregadas = await buscarJson(
+        ARQUIVO_DADOS,
+        "o arquivo de janelas"
+    );
+
+    if (!Array.isArray(janelasCarregadas)) {
+        throw new ErroCarregamento(
+            "estrutura",
+            "o arquivo de janelas",
+            "O JSON de janelas precisa conter uma lista."
+        );
+    }
+
+    // O cruzamento continua obrigatório conforme a decisão aprovada.
+    const cruzamentoCarregado = await buscarJson(
+        "cruzamento_qualidade_potencias.json",
+        "o arquivo auxiliar de métricas"
+    );
+
+    if (!Array.isArray(cruzamentoCarregado)) {
+        throw new ErroCarregamento(
+            "estrutura",
+            "o arquivo auxiliar de métricas",
+            "O JSON auxiliar precisa conter uma lista."
+        );
+    }
+
+    janelas = janelasCarregadas;
+    cruzamento = cruzamentoCarregado;
+
     console.log("Janelas carregadas:", janelas.length);
     console.log("Registros do cruzamento:", cruzamento.length);
+}
+
+function limparVisualizacaoDeCarga() {
+    document.getElementById("arquivo").textContent = "Arquivo: " + ARQUIVO_DADOS;
+    document.getElementById("posicao").textContent = "";
+    document.getElementById("alertas").innerHTML = "";
+    document.getElementById("grade").innerHTML = "";
+    document.getElementById("potencias").innerHTML = "";
+}
+
+function mostrarFalhaCarregamento(erro) {
+    destruirGraficos();
+    limparVisualizacaoDeCarga();
+    document.getElementById("quadrado").className = "";
+    document.getElementById("texto-estado").textContent =
+        erro instanceof ErroCarregamento
+            ? erro.message
+            : "Ocorreu uma falha inesperada ao carregar os dados.";
+}
+
+function mostrarListaVazia() {
+    destruirGraficos();
+    limparVisualizacaoDeCarga();
+    document.getElementById("quadrado").className = "aguardando";
+    document.getElementById("texto-estado").textContent =
+        "Nenhuma janela disponível para exibição.";
 }
 
 // traduz o estado do arquivo para o texto qua aparece para o usuario 
@@ -347,7 +455,7 @@ function desenharGraficoDelta(dados){
     const contexto = canvas.getContext("2d"); 
 
     // cria o grafico utilizando a biblioteca chart
-    new Chart(contexto, {
+    registrarGrafico(contexto, {
         // define que o grafico sera de linhas 
         type: "line",
         // define os dados que serao apresentados no grafico 
@@ -378,10 +486,10 @@ function desenharGraficoDelta(dados){
                     }
                 },
                 y: {
-                    // começa a escala do zero
+                    // Mantém o zero como base e deixa margem automática acima dos dados.
                     beginAtZero: true,
-                    // define o mesmo limite superior 
-                    max: 2500,
+                    min: 0,
+                    grace: "5%",
                     title: {
                         display: true,
                         text: "Potência (µV²)"
@@ -431,7 +539,7 @@ function desenharGraficoDeltaPz(dados){
     const contexto = canvas.getContext("2d"); 
 
     // cria o grafico utilizando a biblioteca chart
-    new Chart(contexto, {
+    registrarGrafico(contexto, {
         // define que o grafico sera de linhas 
         type: "line",
         // define os dados que serao apresentados no grafico 
@@ -506,7 +614,7 @@ function desenharGraficoTheta(dados){
     const canvas = document.getElementById("grafico-theta");
     const contexto = canvas.getContext("2d");
 
-    new Chart(contexto, {
+    registrarGrafico(contexto, {
         type: "line",
         data: {
             datasets:[{
@@ -576,7 +684,7 @@ function desenharGraficoThetaPz(dados) {
     const contexto = canvas.getContext("2d");
 
     // Cria o gráfico utilizando a biblioteca Chart.js.
-    new Chart(contexto, {
+    registrarGrafico(contexto, {
         type: "line",
         data: {
             datasets: [{
@@ -662,7 +770,7 @@ function desenharGraficoAlfa(dados) {
     const contexto = canvas.getContext("2d");
 
     // Cria o gráfico utilizando a biblioteca Chart.js.
-    new Chart(contexto, {
+    registrarGrafico(contexto, {
         type: "line",
         data: {
             datasets: [{
@@ -749,7 +857,7 @@ function desenharGraficoAlfaPz(dados) {
     const contexto = canvas.getContext("2d");
 
     // Cria o gráfico utilizando a biblioteca Chart.js.
-    new Chart(contexto, {
+    registrarGrafico(contexto, {
         type: "line",
         data: {
             datasets: [{
@@ -835,7 +943,7 @@ function desenharGraficoBeta(dados) {
     const contexto = canvas.getContext("2d");
 
     // Cria o gráfico utilizando a biblioteca Chart.js.
-    new Chart(contexto, {
+    registrarGrafico(contexto, {
         type: "line",
         data: {
             datasets: [{
@@ -922,7 +1030,7 @@ function desenharGraficoBetaPz(dados) {
     const contexto = canvas.getContext("2d");
 
     // Cria o gráfico utilizando a biblioteca Chart.js.
-    new Chart(contexto, {
+    registrarGrafico(contexto, {
         type: "line",
         data: {
             datasets: [{
@@ -989,45 +1097,53 @@ function desenharGraficoBetaPz(dados) {
     });
 }
 
-// começa o programa carrega os exemplos e mostra a primeira janela 
-async function iniciar(){
-    // primeiro carrega os exeplos 
-    await carregar();
+// Carrega os dados e inicia a visualização somente após validação do carregamento.
+async function iniciar() {
+    if (temporizadorJanelas !== null) {
+        clearInterval(temporizadorJanelas);
+        temporizadorJanelas = null;
+    }
+    destruirGraficos();
 
-    // organiza as potencias de todas as janelas 
+    try {
+        await carregar();
+    } catch (erro) {
+        mostrarFalhaCarregamento(erro);
+        console.error("Falha ao iniciar a interface:", erro);
+        return;
+    }
+
+    if (janelas.length === 0) {
+        mostrarListaVazia();
+        return;
+    }
+
+    posicao = 0;
     const dadosGrafico = organizarDadosGrafico();
-    // Mostra a quantidade de registros organizados para cada canal.
     console.log("Registros Fpz-Cz:", dadosGrafico["EEG Fpz-Cz"].length);
     console.log("Registros Pz-Oz:", dadosGrafico["EEG Pz-Oz"].length);
-
-    // Conta quantas janelas estão sem potência Delta no primeiro canal.
     console.log(
         "Janelas sem Delta:",
         dadosGrafico["EEG Fpz-Cz"].filter(registro => registro.delta === null).length
     );
+
     desenharGraficoDelta(dadosGrafico);
     desenharGraficoTheta(dadosGrafico);
     desenharGraficoAlfa(dadosGrafico);
     desenharGraficoBeta(dadosGrafico);
-
     desenharGraficoDeltaPz(dadosGrafico);
     desenharGraficoThetaPz(dadosGrafico);
     desenharGraficoAlfaPz(dadosGrafico);
     desenharGraficoBetaPz(dadosGrafico);
 
-    console.log(dadosGrafico);
-    console.log(dadosGrafico["EEG Fpz-Cz"][0]);
-    // posicao = 1021;
-    // mostra a primeira janela apos carregar 
     mostrar(janelas[0]);
-    // mostrar(janelas[posicao]);
 
-    // a cada 3 segundos avanca para a proxima janela | repite a acao em intervalos regulares 
-    setInterval(() => {
-        // soma 1 na posicao e quando chega ao fim da lista volta para o comeco
-        posicao = (posicao + 1) % janelas.length;
-        // mostra a janela que esta na nova posicao
-        mostrar(janelas[posicao]);
-    }, 3000);
+    // O timer só começa depois de um carregamento válido com janelas disponíveis.
+    if (temporizadorJanelas === null) {
+        temporizadorJanelas = setInterval(() => {
+            posicao = (posicao + 1) % janelas.length;
+            mostrar(janelas[posicao]);
+        }, 3000);
+    }
 }
 iniciar();
